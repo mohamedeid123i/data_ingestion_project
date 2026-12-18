@@ -423,6 +423,22 @@ The capstone must include:
 - Production-style logging and alerting.
 - Deployment through an orchestrator.
 
+## Post-Roadmap Extensions (After Phase 16)
+
+Optional concepts and tool experiments to try only **after** completing Phases 0–16, as a bridge to the wider data engineering stack:
+
+### 1. Missing Production Ingestion Patterns
+- **Quarantine / Dead Letter Pattern (DLQ):** Route malformed or contract-violating rows into a separate quarantine table/file with error reasons so they can be fixed and replayed without crashing the pipeline.
+- **Memory-Safe Streaming & Extra Formats:** Stream large files chunk-by-chunk (NDJSON/JSONL, `ijson`, `.gz` compressed files) instead of loading full files into RAM, and test formats like Avro or `.xlsx`.
+- **Local Cloud Emulation (Docker + MinIO):** Spin up MinIO with Docker Compose to simulate S3 locally for object-storage and Iceberg/Delta experiments without cloud costs.
+- **Testing & Row Validation (`pytest` + `Pydantic`):** Write automated integration tests for pipelines against DuckDB and validate records strictly before loading.
+
+### 2. Next-Step Tools to Try on Top of This Project
+- **Airbyte (Connector-Based ELT):** Replicate one existing PostgreSQL or REST API load using Airbyte and compare code-first (`dlt`) vs platform/UI-driven ingestion.
+- **dbt (`dbt-duckdb`):** Treat the `dlt` output as your Bronze/Raw layer, build Silver/Gold SQL models with `dbt`, add `dbt` schema/data tests, and compare `dbt snapshots` against `dlt` SCD Type 2.
+- **PySpark (Large-Scale Ingestion):** Read large multi-file JSON/Parquet datasets, flatten nested schemas, and write partitioned Parquet/Iceberg outputs; compare memory and throughput against Python/`dlt`.
+- **Kafka + Debezium (Streaming & Real-Time CDC):** Run a local Kafka/Redpanda + Debezium setup in Docker, consume streaming events into a sink, and compare real-time event-driven CDC (including tombstones and WAL retention) with batch `pg_replication`.
+
 ## Current Next Step
 
 Start Phase 2 with a small CSV file and a clear business key. Do not add APIs or PostgreSQL until the file ingestion acceptance criteria are complete.
